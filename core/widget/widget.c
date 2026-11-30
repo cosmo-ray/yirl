@@ -715,11 +715,19 @@ static Entity *keyReBind(Entity *e)
 
 Entity *ywidGenericPollEvent(void)
 {
-	YUI_FOREACH_BITMASK(rendersMask, i, tmask) {
-		Entity *ret = keyReBind(renderOpTab[i].pollEvent());
-		if (ret)
-			return ret;
+	Entity *stack, *e;
+	YWidgetState *main = ywidGetMainWid();
+	if (main && (stack = yeGet(main->entity, "playEvents")) &&
+	    (e = yeGetLast(stack))) {
+		yeAddAt(e, 14, -(int)ywidGetTurnTimer());
+		if (yeGetIntAt(e, 14) <= 0) {
+			yeIncrRef(e);
+			return yePopBack(stack);
+		}
 	}
+	YUI_FOREACH_BITMASK(rendersMask, i, tmask)
+		if ((e = keyReBind(renderOpTab[i].pollEvent())))
+			return e;
 	return NULL;
 }
 
