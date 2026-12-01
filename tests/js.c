@@ -143,3 +143,42 @@ void testQjsCallNoLeak(void)
 	g_assert(!ysQjsEnd());
 	yeEnd();
 }
+
+void testQjsGetiTypeError(void)
+{
+	void *sm = NULL;
+
+	yeInitMem();
+	g_assert(!ysQjsInit());
+	sm = ysNewManager(NULL, 0);
+	g_assert(sm);
+
+	Entity *arr = yeCreateArray(NULL, NULL);
+	yeCreateInt(7, arr, "n");
+	yeCreateHash(arr, "h");
+	yeCreateQuadInt(1, 2, 30, 40, arr, "q");
+
+	Entity *bad = yeCreateArray(NULL, NULL);
+	yeCreateHash(yeCreateHash(bad, NULL), "bad");
+
+	g_assert(!ysLoadString(sm,
+		"function gq_geti(a, k) {"
+		"  try { return a.geti(k); }"
+		"  catch (e) { return e instanceof TypeError ? -1 : -2; }"
+		"}"));
+	g_assert(!ysLoadString(sm,
+		"function gq_filter_throw(a) {"
+		"  return a.filter(function (v) { v.geti('bad'); return true; }).len();"
+		"}"));
+
+	g_assert((intptr_t)ysCall(sm, "gq_geti", arr, "n") == 7);
+	g_assert((intptr_t)ysCall(sm, "gq_geti", arr, "q") == -1);
+	g_assert((intptr_t)ysCall(sm, "gq_geti", arr, "missing") == 0);
+	g_assert((intptr_t)ysCall(sm, "gq_geti", arr, "h") == -1);
+	g_assert((intptr_t)ysCall(sm, "gq_filter_throw", bad) == 0);
+
+	yeDestroy(bad);
+	yeDestroy(arr);
+	g_assert(!ysQjsEnd());
+	yeEnd();
+}

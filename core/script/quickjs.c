@@ -1415,15 +1415,39 @@ static JSValue array_geti(JSContext *ctx, JSValueConst this_val,
 			 int argc, JSValueConst *argv)
 {
 	Entity *e = GET_E_(this_val);
+	Entity *v = NULL;
+
+	if (yeType(e) == YQUADINT) {
+		if (JS_IsNumber(argv[0]))
+			return JS_NewInt64(ctx, yeGetIntAt(e, GET_I(ctx, 0)));
+		if (JS_IsString(argv[0])) {
+			const char *key = GET_S(ctx, 0);
+			int r = yeGetIntAt(e, key);
+
+			JS_FreeCString(ctx, key);
+			return JS_NewInt64(ctx, r);
+		}
+		return JS_NewInt64(ctx, 0);
+	}
+	if (!yeIsContainer(e))
+		return JS_ThrowTypeError(ctx, "geti: entity is not a container");
 
 	if (JS_IsNumber(argv[0])) {
-		return JS_NewInt64(ctx, yeGetIntAt(e, GET_I(ctx, 0)));
+		v = yeGet(e, GET_I(ctx, 0));
 	} else if (JS_IsString(argv[0])) {
-		return JS_NewInt64(ctx, yeGetIntAt(e, GET_S(ctx, 0)));
+		const char *key = GET_S(ctx, 0);
+
+		v = yeGet(e, key);
+		JS_FreeCString(ctx, key);
 	} else {
-		return JS_NewInt64(ctx, yeGetIntAt(e, GET_E(ctx, 0)));
+		v = yeGet(e, GET_E(ctx, 0));
 	}
-	return JS_NULL;
+
+	if (!v)
+		return JS_NewInt64(ctx, 0);
+	if (!yeIsNum(v))
+		return JS_ThrowTypeError(ctx, "geti: entity is not a number");
+	return JS_NewInt64(ctx, yeGetInt(v));
 }
 
 static JSValue array_getf(JSContext *ctx, JSValueConst this_val,
@@ -1602,6 +1626,8 @@ static JSValue array_filter(JSContext *ctx, JSValueConst this_val,
 	for (;(ent = yeIteratorGet(&it)) != NULL; yeIteratorStep(&it)) {
 		yJsAuto jse = new_ent(ctx, ent);
 		yJsAuto jsidx = JS_UNDEFINED;
+		yJsAuto global_obj = argc > 1 ? JS_UNDEFINED : JS_GetGlobalObject(ctx);
+		JSValueConst this_obj = argc > 1 ? arg : global_obj;
 
 		if (t == YHASH) {
 			jsidx = JS_NewString(ctx, yeIteratorKey(&it));
@@ -1615,15 +1641,15 @@ static JSValue array_filter(JSContext *ctx, JSValueConst this_val,
 			jsidx = JS_NewInt32(ctx, it.idx);
 		}
 
-		yJsAuto r = call_exept(ctx, callback,
-			       argc > 1 ? arg : JS_GetGlobalObject(ctx),
-			       4,
+		yJsAuto r = call_exept(ctx, callback, this_obj, 4,
 			       (JSValueConst[]){
 				       jse,
 				       jsidx,
 				       this_val,
 				       arg
 			       });
+		if (JS_IsException(r))
+			continue;
 		if (JS_ToBool(ctx, r))
 			yePushBack(ret, ent, yeIteratorKey(&it));
 	}
