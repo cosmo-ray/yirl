@@ -21,14 +21,53 @@
 #include "tests.h"
 #include "entity.h"
 #include "json-desc.h"
-#include "sdl-driver.h"
 #include "menu.h"
 #include "native-script.h"
+#include "widget.h"
 
 static void *testMenuEnter(va_list ap)
 {
   (void)ap;
   return (void *)ACTION;
+}
+
+static void checkResize(YWidgetState *wid, int t) { (void)wid; (void)t; }
+static Entity *checkPollEvent(void) { return NULL; }
+static Entity *checkWaitEvent(void) { return NULL; }
+static int checkDraw(void) { return 0; }
+static int checkChangeResolution(void) { return 0; }
+static void checkChangeWinName(const char *name) { (void)name; }
+static int checkMenuRender(YWidgetState *state, int t) { (void)state; (void)t; return 0; }
+static int checkMenuInit(YWidgetState *wid, int t) { wid->renderStates[t].opac = NULL; return 0; }
+static void checkMenuDestroy(YWidgetState *wid, int t) { (void)wid; (void)t; }
+
+static int initNoGraphicMenu(void)
+{
+  int renderType = ywidRegistreRender(checkResize, checkPollEvent,
+				      checkWaitEvent, checkDraw,
+				      checkChangeResolution, checkChangeWinName);
+  if (renderType < 0)
+    return -1;
+  if (ywidRegistreTypeRender("menu", renderType, checkMenuRender,
+			     checkMenuInit, checkMenuDestroy) < 0)
+    return -1;
+  return renderType;
+}
+
+static void pushReplayKey(YWidgetState *wid, int key)
+{
+  Entity *stack = yeGet(wid->entity, "playEvents");
+  Entity *e;
+
+  if (!stack)
+    stack = yeCreateArray(wid->entity, "playEvents");
+  e = yeCreateArray(NULL, NULL);
+  yeCreateIntAt(YKEY_DOWN, e, NULL, 0);
+  yeCreateIntAt(key, e, NULL, 1);
+  yeCreateIntAt(0, e, NULL, 13);
+  yeCreateIntAt(0, e, NULL, 14);
+  yePushBack(stack, e, NULL);
+  yeDestroy(e);
 }
 
 void testPanelMenuSdl2(void)
@@ -38,6 +77,7 @@ void testPanelMenuSdl2(void)
   void *jsonManager;
   Entity *oret, *ret;
   YWidgetState *wid;
+  int renderType;
 
   ysRegistreFunc(ysNativeManager(), "menuTest", testMenuEnter);
 
@@ -52,25 +92,34 @@ void testPanelMenuSdl2(void)
   g_assert(!ydJsonEnd());
   g_assert(!ydDestroyManager(jsonManager));
 
+  yeCreateString("panel", ret, "mn-type");
   t = ywMenuInit();
   g_assert(t == 0);
 
-  g_assert(ysdl2Init() != -1);
-  g_assert(ysdl2Type() == 0);
-
-  yeCreateString("panel", ret, "mn-type");
-  g_assert(ysdl2RegistreMenu() == 0);
+  renderType = initNoGraphicMenu();
+  g_assert(renderType >= 0);
 
   wid = ywidNewWidget(ret, NULL);
   g_assert(wid);
+  ywidSetMainWid(wid);
+  ywSetTurnLengthOverwrite(Y_REQUEST_ANIMATION_FRAME);
+  pushReplayKey(wid, '\n');
+  pushReplayKey(wid, Y_RIGHT_KEY);
 
   do {
     g_assert(ywidRend(wid) != -1);
   } while(ywidDoTurn(wid) != ACTION);
 
+  g_assert_cmpint(ywMenuGetCurrent(wid), ==, 1);
+  g_assert_cmpstr(yeGetString(yeGet(ywMenuGetCurrentEntry(ret), "text")),
+		  ==, "choose 2");
+
   g_assert(!ywMenuEnd());
-  YWidDestroy(wid);
-  ysdl2Destroy();
+  ywSetTurnLengthOverwrite(-2);
+  /* clear mainWid then oldWid without touching other global registries */
+  ywidSetMainWid(NULL);
+  ywidSetMainWid(NULL);
+  ywidRemoveRender(renderType);
   /* end libs */
   YE_DESTROY(oret);
   yeEnd();
@@ -83,6 +132,7 @@ void testYWMenuSdl2(void)
   void *jsonManager;
   Entity *oret, *ret;
   YWidgetState *wid;
+  int renderType;
 
   ysRegistreFunc(ysNativeManager(), "menuTest", testMenuEnter);
 
@@ -100,22 +150,30 @@ void testYWMenuSdl2(void)
   t = ywMenuInit();
   g_assert(t == 0);
 
-  g_assert(ysdl2Init() != -1);
-  g_assert(ysdl2Type() == 0);
-
-  /* if sdl have type 0, ywidRegistreTypeRender must register this func at 0*/ 
-  g_assert(ysdl2RegistreMenu() == 0);
+  renderType = initNoGraphicMenu();
+  g_assert(renderType >= 0);
 
   wid = ywidNewWidget(ret, NULL);
   g_assert(wid);
+  ywidSetMainWid(wid);
+  ywSetTurnLengthOverwrite(Y_REQUEST_ANIMATION_FRAME);
+  pushReplayKey(wid, '\n');
+  pushReplayKey(wid, Y_DOWN_KEY);
 
   do {
     g_assert(ywidRend(wid) != -1);
   } while(ywidDoTurn(wid) != ACTION);
 
+  g_assert_cmpint(ywMenuGetCurrent(wid), ==, 1);
+  g_assert_cmpstr(yeGetString(yeGet(ywMenuGetCurrentEntry(ret), "text")),
+		  ==, "choose 2");
+
   g_assert(!ywMenuEnd());
-  YWidDestroy(wid);
-  ysdl2Destroy();
+  ywSetTurnLengthOverwrite(-2);
+  /* clear mainWid then oldWid without touching other global registries */
+  ywidSetMainWid(NULL);
+  ywidSetMainWid(NULL);
+  ywidRemoveRender(renderType);
   /* end libs */
   YE_DESTROY(oret);
   yeEnd();
