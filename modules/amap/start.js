@@ -96,6 +96,8 @@ const ANIM_MV_TT = 4
 
 const MAX_DASH = 5
 
+const PUNCH_FLAG_TRIPLE_DISTANCE = 1
+
 function print_life(wid, pc, pc_canel)
 {
     let j = 0;
@@ -676,7 +678,11 @@ function amap_action(wid, events)
     }
 
     if (yevIsKeyDown(events, Y_X_KEY) && pc_canel.getf(PC_PUNCH_LIFE) == 0) {
-	yeSetFloatAt(pc_canel, PC_PUNCH_LIFE, 4 + pc_strength / 3)
+	let punch_dist = 4 + pc_strength / 3
+	if (wid.geti("pc-punch-flag") & PUNCH_FLAG_TRIPLE_DISTANCE) {
+	    punch_dist *= 3
+	}
+	yeSetFloatAt(pc_canel, PC_PUNCH_LIFE, punch_dist)
 	let textures = yeGet(wid, "textures");
 	let canvasobj = ywCanvasNewImgFromTexture(wid, ywPosX(pc_pos), ywPosY(pc_pos),
 						  yeGet(textures, "punch"))
@@ -917,6 +923,11 @@ function amap_action(wid, events)
 	if (cols) {
 	    let monsters_info = yeGet(mi, "monsters")
 	    let dmg = pc_strength
+	    if (wid.geti("pc-punch-flag") & PUNCH_FLAG_TRIPLE_DISTANCE) {
+		let max_life = (4 + pc_strength / 3) * 3
+		let life = pc_canel.getf(PC_PUNCH_LIFE)
+		dmg = dmg * life / max_life
+	    }
 
 	    for (c of cols) {
 		let ctype = yeGetIntAt(c, YCANVAS_UDATA_IDX)
