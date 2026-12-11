@@ -5,6 +5,84 @@
 #include "yirl/texture.h"
 #include "tests.h"
 
+static Entity *dummyCanvasAppendObj(Entity *wid, int type, int x, int y)
+{
+  Entity *objs = yeGet(wid, "objs");
+  Entity *obj = yeCreateArray(NULL, NULL);
+
+  if (!objs)
+    objs = yeCreateArray(wid, "objs");
+  yeCreateInt(type, obj, "canvas-type");
+  ywPosCreateInts(x, y, obj, "pos");
+  yePushBack(objs, obj, NULL);
+  return obj;
+}
+
+static Entity *dummyCanvasNewObj(Entity *wid, int x, int y, int id)
+{
+  Entity *obj = dummyCanvasAppendObj(wid, YCanvasResource, x, y);
+
+  yeCreateInt(id, obj, "id");
+  return obj;
+}
+
+static Entity *dummyCanvasNewImgByPath(Entity *wid, int x, int y,
+				       const char *path)
+{
+  Entity *obj = dummyCanvasAppendObj(wid, YCanvasImg, x, y);
+
+  yeCreateString((char *)path, obj, "img");
+  return obj;
+}
+
+static Entity *dummyCanvasCreateYTexture(Entity *obj, Entity *father,
+					 const char *name)
+{
+  Entity *ret = yeCreateArray(father, name);
+
+  (void)obj;
+  yeCreateInt(YCanvasTexture, ret, "canvas-type");
+  return ret;
+}
+
+static Entity *dummyCanvasNewImgFromTexture(Entity *wid, int x, int y,
+					    Entity *texture,
+					    Entity *img_src_rect)
+{
+  (void)texture;
+  (void)img_src_rect;
+  return dummyCanvasAppendObj(wid, YCanvasImg, x, y);
+}
+
+static Entity *dummyCanvasNewText(Entity *wid, int x, int y, Entity *string)
+{
+  Entity *obj;
+
+  if (!string)
+    return NULL;
+  obj = dummyCanvasAppendObj(wid, YCanvasString, x, y);
+  yePushBack(obj, string, "str");
+  return obj;
+}
+
+static Entity *dummyTextureNewImg(const char *path, Entity *size,
+				  Entity *father, const char *name)
+{
+  Entity *ret = yeCreateArray(father, name);
+
+  (void)path;
+  (void)size;
+  yeCreateInt(YCanvasTexture, ret, "canvas-type");
+  return ret;
+}
+
+#define ywCanvasNewObj dummyCanvasNewObj
+#define ywCanvasNewImgByPath dummyCanvasNewImgByPath
+#define ywCanvasCreateYTexture dummyCanvasCreateYTexture
+#define ywCanvasNewImgFromTexture dummyCanvasNewImgFromTexture
+#define ywCanvasNewText dummyCanvasNewText
+#define ywTextureNewImg dummyTextureNewImg
+
 static void *moveImg(int n, union ycall_arg *args, int *types)
 {
   Entity *wid = args[0].e;
@@ -82,9 +160,16 @@ void testCanvasSdl2(void)
   Entity *objs;
   Entity *obj;
   YWidgetState *wid;
+  int renderType;
+  int objCount;
+  Entity *initialPos;
 
-  g_assert(!ygInitGameConfig(&cfg, NULL, YSDL2));
+  g_assert(!ygInitGameConfig(&cfg, NULL, YNONE));
   g_assert(!ygInit(&cfg));
+
+  g_assert(ywCanvasInit() >= 0);
+  renderType = testInitNoGraphic("canvas");
+  g_assert(renderType >= 0);
 
   ysRegistreNativeFunc("moveImg", moveImg);
   yeCreateString("canvas", canvas_example, "<type>");
@@ -181,7 +266,45 @@ void testCanvasSdl2(void)
   wid = ywidNewWidget(canvas_example, NULL);
   g_assert(wid);
   ywidSetMainWid(wid);
+  objCount = yeLen(objs);
+  initialPos = yeCreateArray(NULL, NULL);
+  YE_ARRAY_FOREACH(objs, o)
+    ywPosCreateInts(ywPosX(ywCanvasObjPos(o)), ywPosY(ywCanvasObjPos(o)),
+		    initialPos, NULL);
+
+  ywSetTurnLengthOverwrite(Y_REQUEST_ANIMATION_FRAME);
+  testPushReplayKey(wid, Y_ESC_KEY);
+  testPushReplayKey(wid, Y_RIGHT_KEY);
+
   ygDoLoop();
+
+  g_assert_cmpint(testRenderCount, >, 0);
+  testCanvasAssertObjects(objs, objCount);
+  {
+    int i = 0;
+
+    YE_ARRAY_FOREACH(objs, o) {
+      Entity *p = yeGet(initialPos, i);
+      int ex = ywPosX(p);
+      int ey = ywPosY(p);
+
+      if (i == 0) {
+	ex = 35;
+	ey = 40;
+      }
+      g_assert_cmpint(ywCanvasObjPosX(o), ==, ex);
+      g_assert_cmpint(ywCanvasObjPosY(o), ==, ey);
+      ++i;
+    }
+  }
+  yeDestroy(initialPos);
+
+  ywSetTurnLengthOverwrite(-2);
+  ywidSetMainWid(NULL);
+  ywidSetMainWid(NULL);
+  ywidRemoveRender(renderType);
+  ywCanvasEnd();
+  yeDestroy(canvas_example);
   ygEnd();
   ygCleanGameConfig(&cfg);
 }

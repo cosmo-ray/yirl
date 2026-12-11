@@ -19,6 +19,70 @@
 #define _TESTS_H_
 
 #include <glib.h>
+#include "yirl/entity.h"
+#include "yirl/widget.h"
+#include "yirl/canvas.h"
+
+static inline void testPushReplayKey(YWidgetState *wid, int key)
+{
+  Entity *stack = yeGet(wid->entity, "playEvents");
+  Entity *e;
+
+  if (!stack)
+    stack = yeCreateArray(wid->entity, "playEvents");
+  e = yeCreateArray(NULL, NULL);
+  yeCreateIntAt(YKEY_DOWN, e, NULL, 0);
+  yeCreateIntAt(key, e, NULL, 1);
+  yeCreateIntAt(0, e, NULL, 13);
+  yeCreateIntAt(0, e, NULL, 14);
+  yePushBack(stack, e, NULL);
+  yeDestroy(e);
+}
+
+static int testRenderCount;
+
+static inline void testNoGraphicResize(YWidgetState *wid, int t) { (void)wid; (void)t; }
+static inline Entity *testNoGraphicPollEvent(void) { return NULL; }
+static inline Entity *testNoGraphicWaitEvent(void) { return NULL; }
+static inline int testNoGraphicDraw(void) { return 0; }
+static inline int testNoGraphicChangeResolution(void) { return 0; }
+static inline void testNoGraphicChangeWinName(const char *name) { (void)name; }
+static inline int testNoGraphicRender(YWidgetState *state, int t)
+{
+  (void)state;
+  (void)t;
+  ++testRenderCount;
+  return 0;
+}
+static inline int testNoGraphicInit(YWidgetState *wid, int t) { wid->renderStates[t].opac = NULL; return 0; }
+static inline void testNoGraphicDestroy(YWidgetState *wid, int t) { (void)wid; (void)t; }
+
+static inline int testInitNoGraphic(const char *type)
+{
+  int renderType;
+
+  testRenderCount = 0;
+  renderType = ywidRegistreRender(testNoGraphicResize, testNoGraphicPollEvent,
+				      testNoGraphicWaitEvent, testNoGraphicDraw,
+				      testNoGraphicChangeResolution,
+				      testNoGraphicChangeWinName);
+  if (renderType < 0)
+    return -1;
+  if (ywidRegistreTypeRender(type, renderType, testNoGraphicRender,
+			     testNoGraphicInit, testNoGraphicDestroy) < 0)
+    return -1;
+  return renderType;
+}
+
+static inline void testCanvasAssertObjects(Entity *objs, int expectedCount)
+{
+  g_assert_cmpint(yeLen(objs), ==, expectedCount);
+  YE_ARRAY_FOREACH(objs, displayed) {
+    g_assert_cmpint(ywCanvasObjType(displayed), >=, YCanvasResource);
+    g_assert_cmpint(ywCanvasObjType(displayed), <, YCnvasEndType);
+    g_assert(ywCanvasObjPos(displayed));
+  }
+}
 
 void testMaths(void);
 

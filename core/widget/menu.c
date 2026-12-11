@@ -301,7 +301,7 @@ InputStatue ywMenuCallActionOnByState(YWidgetState *opac, Entity *event,
 	return ret;
 }
 
-static InputStatue mnEvent(YWidgetState *opac, Entity *event)
+static InputStatue mnEvent_(YWidgetState *opac, Entity *event)
 {
 	InputStatue ret = NOTHANDLE;
 	YMenuState *mnstate = (void *)opac;
@@ -387,6 +387,20 @@ static InputStatue mnEvent(YWidgetState *opac, Entity *event)
 		if (cur_k == Y_LSHIFT_KEY || cur_k == Y_RSHIFT_KEY) {
 			mnstate->shift_push = 0;
 		}
+	}
+	return ret;
+}
+
+static InputStatue mnEvent(YWidgetState *opac, Entity *event)
+{
+	InputStatue ret = NOTHANDLE;
+	Entity *eve;
+
+	YEVE_FOREACH(eve, event) {
+		InputStatue r = mnEvent_(opac, eve);
+
+		if (r > ret)
+			ret = r;
 	}
 	return ret;
 }

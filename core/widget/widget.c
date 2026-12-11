@@ -713,7 +713,7 @@ static Entity *keyReBind(Entity *e)
 	return e;
 }
 
-Entity *ywidGenericPollEvent(void)
+static Entity *ywidGenericReplayPollEvent(void)
 {
 	Entity *stack, *e;
 	YWidgetState *main = ywidGetMainWid();
@@ -725,6 +725,24 @@ Entity *ywidGenericPollEvent(void)
 			return yePopBack(stack);
 		}
 	}
+	return NULL;
+}
+
+static _Bool ywidGenericHasReplayEvent(void)
+{
+	Entity *stack;
+	YWidgetState *main = ywidGetMainWid();
+
+	return main && (stack = yeGet(main->entity, "playEvents")) &&
+		yeGetLast(stack);
+}
+
+Entity *ywidGenericPollEvent(void)
+{
+	Entity *e;
+
+	if ((e = ywidGenericReplayPollEvent()))
+		return e;
 	YUI_FOREACH_BITMASK(rendersMask, i, tmask)
 		if ((e = keyReBind(renderOpTab[i].pollEvent())))
 			return e;
@@ -749,10 +767,17 @@ Entity *ywidGenericWaitEvent(void)
 	Entity *ret = NULL;
 	static int ax_timestamp;
 
-	if (!rendersMask)
-		return NULL;
-
 	while (1) {
+		if ((ret = ywidGenericReplayPollEvent()))
+			return ret;
+		if (ywidGenericHasReplayEvent()) {
+#ifndef USING_EMCC
+			usleep(50);
+#endif
+			return NULL;
+		}
+		if (!rendersMask)
+			return NULL;
 		yeDestroy(ret);
 		ret = NULL;
 		YUI_FOREACH_BITMASK(rendersMask, i, tmask) {
