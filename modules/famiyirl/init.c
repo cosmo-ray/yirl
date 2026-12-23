@@ -1154,6 +1154,12 @@ static int process_inst(void)
 		SET_ZERO(!cpu.y);
 		cpu.cycle_cnt += 2;
 		break;
+	case TYA:
+		cpu.a = cpu.y;
+		SET_NEGATIVE(!!(cpu.y & 0x80));
+		SET_ZERO(!cpu.y);
+		cpu.cycle_cnt += 2;
+		break;
 	case INC_zp:
 	case DEC_zp:
 	{

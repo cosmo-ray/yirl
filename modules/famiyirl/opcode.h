@@ -45,8 +45,8 @@
   OPCODE(STX_ab, 0x8E) //store X
   OPCODE(BCC, 0x90) //branch on carry clear
   OPCODE(STA_zaddr, 0x95) //load accumulator zeropage, x
+  OPCODE(TYA, 0x98) //transfer Y to accumulator
   OPCODE(TXS, 0x9A) //transfer X to stack pointer
-  OPCODE(TYA, 0x9B) //transfer Y to accumulator
   OPCODE(STA_xaddr, 0x9D) //load accumulator
   OPCODE(LDY_im, 0xA0) //load Y
   OPCODE(LDY_zp, 0xA4) //load Y
