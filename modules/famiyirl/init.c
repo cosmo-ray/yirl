@@ -328,7 +328,7 @@ static int atari_curent_scane_line(void)
 }
 
 
-static char *atari_get_color(unsigned int idx)
+static const char *atari_get_color(unsigned int idx)
 {
 	return yeGetStringAt(yeGet(colors_json, (idx >> 4)), (idx & 0xf) / 2);
 }
@@ -1852,7 +1852,7 @@ out:
 void *fy_init(int nbArgs, void **args)
 {
 	Entity *wid = args[0];
-	char *rom_path;
+	const char *rom_path;
 	yeAutoFree Entity *atari_color = ygFileToEnt(YJSON, "./color-atari.json", NULL);
 
 	yeConvert(wid, YHASH);
