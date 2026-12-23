@@ -1697,21 +1697,21 @@ void *fy_action(int nbArgs, void **args)
 			riot.p_fire_press[1] = 0;
 
 		/* player 1 dificulty */
-		if (yevIsKeyDown(events, "1"))
+		if (yevIsKeyDown(events, '1'))
 			riot.console_button &= 0xbf;
-		if (yevIsKeyDown(events, "2"))
+		if (yevIsKeyDown(events, '2'))
 			riot.console_button |= 0x40;
 
 		/* player 2 dificulty */
-		if (yevIsKeyDown(events, "9"))
+		if (yevIsKeyDown(events, '9'))
 			riot.console_button &= 0x7f;
-		if (yevIsKeyDown(events, "0"))
+		if (yevIsKeyDown(events, '0'))
 			riot.console_button |= 0x80;
 
 		/* color button */
-		if (yevIsKeyDown(events, "4"))
+		if (yevIsKeyDown(events, '4'))
 			riot.console_button &= 0xfb;
-		if (yevIsKeyDown(events, "5"))
+		if (yevIsKeyDown(events, '5'))
 			riot.console_button |= 0x04;
 
 		/* reset */
@@ -1876,6 +1876,9 @@ void *fy_init(int nbArgs, void **args)
 	}
 	rom = ygFileToEnt(YRAW_FILE_DATA, rom_path, NULL);
 
+	if (!rom) {
+	  return NULL;
+	}
 	printf("rom %s\n", rom_path);
 	printf("len r: %x - %x\n", yeLen(rom), yeLen(rom) + 0x4020);
 	yePushBack(wid, rom, "rom");
