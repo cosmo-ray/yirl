@@ -16,6 +16,7 @@
 */
 
 #include "yirl/game.h"
+#include "yirl/text-screen.h"
 #include "tests.h"
 
 void testTextInputMod(void)
@@ -25,9 +26,14 @@ void testTextInputMod(void)
   Entity *ti_example;
   Entity *mod;
   YWidgetState *wid;
+  int renderType;
 
-  g_assert(!ygInitGameConfig(&cfg, NULL, YSDL2));
+  g_assert(!ygInitGameConfig(&cfg, NULL, YNONE));
   g_assert(!ygInit(&cfg));
+  g_assert(ywTextScreenInit() != -1);
+  renderType = testInitNoGraphic("text-screen");
+  g_assert(renderType >= 0);
+
   mod = ygLoadMod(TESTS_PATH"../modules/TextInput/");
   g_assert(mod);
   ti_example = ygFileToEnt(YJSON,
@@ -37,8 +43,28 @@ void testTextInputMod(void)
   wid = ywidNewWidget(ti_example, NULL);
   g_assert(wid);
   ywidSetMainWid(wid);
+
+  /* text_input_action reads only the head of the event list: stagger events
+   * so that each replayed key is handled in its own turn. */
+  ywSetTurnLengthOverwrite(Y_REQUEST_ANIMATION_FRAME);
+  testPushReplayKeyAt(wid, '\n', 10000);
+  testPushReplayKeyAt(wid, 'c', 10000);
+  testPushReplayKeyAt(wid, '\b', 10000);
+  testPushReplayKeyAt(wid, 'b', 10000);
+  testPushReplayKeyAt(wid, 'a', 0);
   ygDoLoop();
+
+  g_assert_cmpint(testRenderCount, >, 0);
+  g_assert_cmpstr(yeGetString(yeGet(ti_example, "text")), ==, "ac");
+  g_assert_cmpint(yeGetInt(yeGet(ti_example, "cursor")), ==, 2);
+
+  ywSetTurnLengthOverwrite(-2);
+  ywidSetMainWid(NULL);
+  ywidSetMainWid(NULL);
+  ywidRemoveRender(renderType);
+  g_assert(!ywTextScreenEnd());
   yeDestroy(mod);
+  yeDestroy(ti_example);
   ygCleanGameConfig(&cfg);
   ygEnd();
 }

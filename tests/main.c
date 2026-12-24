@@ -148,6 +148,7 @@ int main(int argc, char **argv)
   TEST_TRY_ADD("/widget/menu/panel/sdl", testPanelMenuSdl2, only);
   TEST_TRY_ADD("/widget/textScreen/sdl", testYWTextScreenSdl2, only);
   TEST_TRY_ADD("/widget/textScreen/format/sdl", fmtTxtScreen, only);
+  TEST_TRY_ADD("/modules/textinput", testTextInputMod, only);
 
  tests_widgets:
   if (no_wid)
@@ -165,7 +166,6 @@ int main(int argc, char **argv)
   TEST_TRY_ADD("/widget/container/static/mix/sdl", testMixContainerSdl, only);
   TEST_TRY_ADD("/widget/container/dynamic/stack/sdl",
   	       testDynamicStackContainerSdl, only);
-  TEST_TRY_ADD("/modules/textinput", testTextInputMod, only);
   TEST_TRY_ADD("/game/sdl/simple", testYGameSdlLibBasic, only);
   TEST_TRY_ADD("/modules/dialogue", testDialogueMod, only);
   TEST_TRY_ADD("/modules/dialogue-canvas", testDialogueCanvasMod, only);
