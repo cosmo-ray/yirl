@@ -17,6 +17,7 @@
 
 #include <glib.h>
 #include <stdio.h>
+#include <string.h>
 #include <unistd.h>
 #include "tests.h"
 #include "game.h"
@@ -26,13 +27,20 @@
 #include "text-screen.h"
 #include "native-script.h"
 
+static int testTXQuitOnQCount;
+
 static void *testTXQuitOnQ(int nb, union ycall_arg *args, int *types)
 {
 	Entity *eve = args[1].e;
 
+	(void)nb;
+	(void)types;
 	if (eve && (ywidEveType(eve) == YKEY_DOWN &&
-		    (ywidEveKey(eve) == '\n' || ywidEveKey(eve) == 'q' )))
+		    (ywidEveKey(eve) == '\n' || ywidEveKey(eve) == 'q'))) {
+		++testTXQuitOnQCount;
+		ygTerminate();
 		return (void *)ACTION;
+	}
 	return (void *)NOTHANDLE;
 }
 
@@ -44,12 +52,17 @@ void fmtTxtScreen(void)
 	Entity *ret;
 	YWidgetState *wid;
 	Entity *stuff;
+	int renderType;
 
-	g_assert(!ygInitGameConfig(&cfg, NULL, YSDL2));
+	g_assert(!ygInitGameConfig(&cfg, NULL, YNONE));
 	g_assert(!ygInit(&cfg));
+	g_assert(ywTextScreenInit() != -1);
+	renderType = testInitNoGraphic("text-screen");
+	g_assert(renderType >= 0);
 
 	ret0 = ygFileToEnt(YJSON, TESTS_PATH"/widget.json", NULL);
 	ret = yeGet(ret0, "FmtTextScreen");
+	g_assert(ret);
 
 	stuff = yeCreateArray(NULL, NULL);
 	yePushToGlobalScope(stuff, "main");
@@ -58,18 +71,26 @@ void fmtTxtScreen(void)
 	yeCreateString("12 10:38:02 2015", stuff, "first_commit_date");
 	wid = ywidNewWidget(ret, NULL);
 	g_assert(wid);
+	ywidSetMainWid(wid);
 
-	do {
-		g_assert(ywidRend(wid) != -1);
-	} while(ywidDoTurn(wid) != ACTION);
+	ywSetTurnLengthOverwrite(Y_REQUEST_ANIMATION_FRAME);
+	testPushReplayKey(wid, 'q');
+	ygDoLoop();
 
+	g_assert_cmpint(testRenderCount, >, 0);
+	g_assert_cmpstr(ywTextScreenText(ret), ==,
+			"I am '3', old, my first commit was 12 10:38:02 2015,"
+			" and was made by initial comit");
 
-	ygCleanGameConfig(&cfg);
-	YWidDestroy(wid);
+	ywSetTurnLengthOverwrite(-2);
+	ywidSetMainWid(NULL);
+	ywidSetMainWid(NULL);
+	ywidRemoveRender(renderType);
+	g_assert(!ywTextScreenEnd());
 	yeDestroy(ret0);
 	yeDestroy(stuff);
+	ygCleanGameConfig(&cfg);
 	ygEnd();
-
 }
 
 void testYWTextScreenSdl2(void)
@@ -80,6 +101,7 @@ void testYWTextScreenSdl2(void)
 	Entity *ret, *map;
 	YWidgetState *wid;
 	Entity *txt;
+	int renderType;
 
 	/* load files */
 	g_assert(t != -1);
@@ -94,17 +116,14 @@ void testYWTextScreenSdl2(void)
 
 	t = ywTextScreenInit();
 	g_assert(t != -1);
-
-	g_assert(ysdl2Init() != -1);
-	g_assert(ysdl2Type() == 0);
-
-	t = ysdl2RegistreTextScreen();
-	g_assert(!t);
+	renderType = testInitNoGraphic("text-screen");
+	g_assert(renderType >= 0);
 	ysRegistreNativeFunc("txQuitOnQ", testTXQuitOnQ);
 
 	yeCreateInt(10, map, "cursor");
 	wid = ywidNewWidget(map, NULL);
 	g_assert(wid);
+	ywidSetMainWid(wid);
 
 	// replace the set with an add, once eature add :)
 	txt = ywTextScreenTextEnt(map);
@@ -118,14 +137,20 @@ void testYWTextScreenSdl2(void)
 	yeAdd(txt, "55\33[32m Color Test \33[31m red here \33[0m now unset :)\n");
 	yeAdd(txt, "66\33[32m Color Test \33[31m red here \33[0m now unset :)\n");
 
-	do {
-		g_assert(ywidRend(wid) != -1);
-		ywidDoTurn(wid);
-	} while(ywidDoTurn(wid) != ACTION);
+	ywSetTurnLengthOverwrite(Y_REQUEST_ANIMATION_FRAME);
+	testTXQuitOnQCount = 0;
+	testPushReplayKey(wid, 'q');
+	ygDoLoop();
 
+	g_assert_cmpint(testRenderCount, >, 0);
+	g_assert_cmpint(testTXQuitOnQCount, ==, 1);
+	g_assert_nonnull(strstr(ywTextScreenText(map), "66"));
+
+	ywSetTurnLengthOverwrite(-2);
+	ywidSetMainWid(NULL);
+	ywidSetMainWid(NULL);
+	ywidRemoveRender(renderType);
 	g_assert(!ywTextScreenEnd());
-	YWidDestroy(wid);
-	ysdl2Destroy();
 	/* end libs */
 	YE_DESTROY(ret);
 	yeEnd();
