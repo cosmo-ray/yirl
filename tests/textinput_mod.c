@@ -26,11 +26,13 @@ void testTextInputMod(void)
   Entity *ti_example;
   Entity *mod;
   YWidgetState *wid;
-  int renderType;
+  RenderType rt = testGameRenderType();
+  int renderType = -1;
 
-  g_assert(!ygInitGameConfig(&cfg, NULL, YNONE));
+  g_assert(!ygInitGameConfig(&cfg, NULL, rt));
   g_assert(!ygInit(&cfg));
-  g_assert(ywTextScreenInit() != -1);
+  if (rt == YNONE)
+    g_assert(ywTextScreenInit() != -1);
   renderType = testInitNoGraphic("text-screen");
   g_assert(renderType >= 0);
 
@@ -62,7 +64,8 @@ void testTextInputMod(void)
   ywidSetMainWid(NULL);
   ywidSetMainWid(NULL);
   ywidRemoveRender(renderType);
-  g_assert(!ywTextScreenEnd());
+  if (rt == YNONE)
+    g_assert(!ywTextScreenEnd());
   yeDestroy(mod);
   yeDestroy(ti_example);
   ygCleanGameConfig(&cfg);

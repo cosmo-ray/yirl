@@ -52,11 +52,13 @@ void fmtTxtScreen(void)
 	Entity *ret;
 	YWidgetState *wid;
 	Entity *stuff;
-	int renderType;
+	RenderType rt = testGameRenderType();
+	int renderType = -1;
 
-	g_assert(!ygInitGameConfig(&cfg, NULL, YNONE));
+	g_assert(!ygInitGameConfig(&cfg, NULL, rt));
 	g_assert(!ygInit(&cfg));
-	g_assert(ywTextScreenInit() != -1);
+	if (rt == YNONE)
+		g_assert(ywTextScreenInit() != -1);
 	renderType = testInitNoGraphic("text-screen");
 	g_assert(renderType >= 0);
 
@@ -86,7 +88,8 @@ void fmtTxtScreen(void)
 	ywidSetMainWid(NULL);
 	ywidSetMainWid(NULL);
 	ywidRemoveRender(renderType);
-	g_assert(!ywTextScreenEnd());
+	if (rt == YNONE)
+		g_assert(!ywTextScreenEnd());
 	yeDestroy(ret0);
 	yeDestroy(stuff);
 	ygCleanGameConfig(&cfg);
@@ -116,7 +119,7 @@ void testYWTextScreenSdl2(void)
 
 	t = ywTextScreenInit();
 	g_assert(t != -1);
-	renderType = testInitNoGraphic("text-screen");
+	renderType = testInitRender("text-screen");
 	g_assert(renderType >= 0);
 	ysRegistreNativeFunc("txQuitOnQ", testTXQuitOnQ);
 
@@ -149,7 +152,7 @@ void testYWTextScreenSdl2(void)
 	ywSetTurnLengthOverwrite(-2);
 	ywidSetMainWid(NULL);
 	ywidSetMainWid(NULL);
-	ywidRemoveRender(renderType);
+	testCleanManualRender(renderType);
 	g_assert(!ywTextScreenEnd());
 	/* end libs */
 	YE_DESTROY(ret);

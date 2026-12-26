@@ -77,6 +77,8 @@ int ysdl2WindowMode(void)
 #ifdef USING_EMCC
 	return 0;
 #else
+	if (!sg.window)
+		return 0;
 	if (SDL_SetWindowFullscreen(sg.window, 0) != 0) {
             DPRINT_ERR("Error disabling fullscreen: %s\n", SDL_GetError());
 	    return -1;

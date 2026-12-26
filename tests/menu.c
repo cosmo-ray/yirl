@@ -58,7 +58,7 @@ void testPanelMenuSdl2(void)
   t = ywMenuInit();
   g_assert(t == 0);
 
-  renderType = testInitNoGraphic("menu");
+  renderType = testInitRender("menu");
   g_assert(renderType >= 0);
 
   wid = ywidNewWidget(ret, NULL);
@@ -79,7 +79,7 @@ void testPanelMenuSdl2(void)
   /* clear mainWid then oldWid without touching other global registries */
   ywidSetMainWid(NULL);
   ywidSetMainWid(NULL);
-  ywidRemoveRender(renderType);
+  testCleanManualRender(renderType);
   /* end libs */
   YE_DESTROY(oret);
   yeEnd();
@@ -110,7 +110,7 @@ void testYWMenuSdl2(void)
   t = ywMenuInit();
   g_assert(t == 0);
 
-  renderType = testInitNoGraphic("menu");
+  renderType = testInitRender("menu");
   g_assert(renderType >= 0);
 
   wid = ywidNewWidget(ret, NULL);
@@ -131,7 +131,7 @@ void testYWMenuSdl2(void)
   /* clear mainWid then oldWid without touching other global registries */
   ywidSetMainWid(NULL);
   ywidSetMainWid(NULL);
-  ywidRemoveRender(renderType);
+  testCleanManualRender(renderType);
   /* end libs */
   YE_DESTROY(oret);
   yeEnd();

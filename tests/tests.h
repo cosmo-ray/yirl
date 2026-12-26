@@ -19,7 +19,11 @@
 #define _TESTS_H_
 
 #include <glib.h>
+#include <stdlib.h>
+#include <string.h>
 #include "yirl/entity.h"
+#include "yirl/game.h"
+#include "yirl/sdl-driver.h"
 #include "yirl/widget.h"
 #include "yirl/canvas.h"
 
@@ -78,6 +82,48 @@ static inline int testInitNoGraphic(const char *type)
 			     testNoGraphicInit, testNoGraphicDestroy) < 0)
     return -1;
   return renderType;
+}
+
+static inline int testUseGraphic(void)
+{
+  const char *env = getenv("YIRL_TEST_GRAPHIC");
+
+  return env && env[0] && strcmp(env, "0") != 0;
+}
+
+static inline RenderType testGameRenderType(void)
+{
+  return testUseGraphic() ? YSDL2 : YNONE;
+}
+
+static inline int testInitRender(const char *type)
+{
+  if (testUseGraphic()) {
+    int ret;
+
+    if (ysdl2Init() < 0)
+      return -1;
+    if (!strcmp(type, "menu"))
+      ret = ysdl2RegistreMenu();
+    else if (!strcmp(type, "canvas"))
+      ret = ysdl2RegistreCanvas();
+    else if (!strcmp(type, "text-screen"))
+      ret = ysdl2RegistreTextScreen();
+    else
+      return -1;
+    if (ret < 0)
+      return -1;
+  }
+  /* registers a lightweight render alongside SDL to keep testRenderCount */
+  return testInitNoGraphic(type);
+}
+
+static inline void testCleanManualRender(int renderType)
+{
+  if (renderType >= 0)
+    ywidRemoveRender(renderType);
+  if (testUseGraphic())
+    ysdl2Destroy();
 }
 
 static inline void testCanvasAssertObjects(Entity *objs, int expectedCount)

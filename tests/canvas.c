@@ -20,8 +20,11 @@ static Entity *dummyCanvasAppendObj(Entity *wid, int type, int x, int y)
 
 static Entity *dummyCanvasNewObj(Entity *wid, int x, int y, int id)
 {
-  Entity *obj = dummyCanvasAppendObj(wid, YCanvasResource, x, y);
+  Entity *obj;
 
+  if (testUseGraphic())
+    return ywCanvasNewObj(wid, x, y, id);
+  obj = dummyCanvasAppendObj(wid, YCanvasResource, x, y);
   yeCreateInt(id, obj, "id");
   return obj;
 }
@@ -29,8 +32,11 @@ static Entity *dummyCanvasNewObj(Entity *wid, int x, int y, int id)
 static Entity *dummyCanvasNewImgByPath(Entity *wid, int x, int y,
 				       const char *path)
 {
-  Entity *obj = dummyCanvasAppendObj(wid, YCanvasImg, x, y);
+  Entity *obj;
 
+  if (testUseGraphic())
+    return ywCanvasNewImgByPath(wid, x, y, path);
+  obj = dummyCanvasAppendObj(wid, YCanvasImg, x, y);
   yeCreateString((char *)path, obj, "img");
   return obj;
 }
@@ -38,8 +44,11 @@ static Entity *dummyCanvasNewImgByPath(Entity *wid, int x, int y,
 static Entity *dummyCanvasCreateYTexture(Entity *obj, Entity *father,
 					 const char *name)
 {
-  Entity *ret = yeCreateArray(father, name);
+  Entity *ret;
 
+  if (testUseGraphic())
+    return ywCanvasCreateYTexture(obj, father, name);
+  ret = yeCreateArray(father, name);
   (void)obj;
   yeCreateInt(YCanvasTexture, ret, "canvas-type");
   return ret;
@@ -49,8 +58,8 @@ static Entity *dummyCanvasNewImgFromTexture(Entity *wid, int x, int y,
 					    Entity *texture,
 					    Entity *img_src_rect)
 {
-  (void)texture;
-  (void)img_src_rect;
+  if (testUseGraphic())
+    return ywCanvasNewImgFromTexture(wid, x, y, texture, img_src_rect);
   return dummyCanvasAppendObj(wid, YCanvasImg, x, y);
 }
 
@@ -58,6 +67,8 @@ static Entity *dummyCanvasNewText(Entity *wid, int x, int y, Entity *string)
 {
   Entity *obj;
 
+  if (testUseGraphic())
+    return ywCanvasNewText(wid, x, y, string);
   if (!string)
     return NULL;
   obj = dummyCanvasAppendObj(wid, YCanvasString, x, y);
@@ -68,10 +79,11 @@ static Entity *dummyCanvasNewText(Entity *wid, int x, int y, Entity *string)
 static Entity *dummyTextureNewImg(const char *path, Entity *size,
 				  Entity *father, const char *name)
 {
-  Entity *ret = yeCreateArray(father, name);
+  Entity *ret;
 
-  (void)path;
-  (void)size;
+  if (testUseGraphic())
+    return ywTextureNewImg(path, size, father, name);
+  ret = yeCreateArray(father, name);
   yeCreateInt(YCanvasTexture, ret, "canvas-type");
   return ret;
 }
@@ -160,14 +172,16 @@ void testCanvasSdl2(void)
   Entity *objs;
   Entity *obj;
   YWidgetState *wid;
-  int renderType;
+  RenderType rt = testGameRenderType();
+  int renderType = -1;
   int objCount;
   Entity *initialPos;
 
-  g_assert(!ygInitGameConfig(&cfg, NULL, YNONE));
+  g_assert(!ygInitGameConfig(&cfg, NULL, rt));
   g_assert(!ygInit(&cfg));
 
-  g_assert(ywCanvasInit() >= 0);
+  if (rt == YNONE)
+    g_assert(ywCanvasInit() >= 0);
   renderType = testInitNoGraphic("canvas");
   g_assert(renderType >= 0);
 
@@ -303,7 +317,8 @@ void testCanvasSdl2(void)
   ywidSetMainWid(NULL);
   ywidSetMainWid(NULL);
   ywidRemoveRender(renderType);
-  ywCanvasEnd();
+  if (rt == YNONE)
+    ywCanvasEnd();
   yeDestroy(canvas_example);
   ygEnd();
   ygCleanGameConfig(&cfg);
