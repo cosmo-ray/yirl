@@ -12,15 +12,16 @@ jobs:
    
     - uses: msys2/setup-msys2@v2
       with:
-        msystem: MINGW64
+        msystem: UCRT64
+        update: true
         install: >-
           git
           gcc
           base-devel
           pkgconf
           zip
-          mingw-w64-x86_64-msmpi
-          mingw-w64-x86_64-perl
+          mingw-w64-ucrt-x86_64-msmpi
+          mingw-w64-ucrt-x86_64-perl
         pacboy:
           SDL2_mixer
           SDL2_image
