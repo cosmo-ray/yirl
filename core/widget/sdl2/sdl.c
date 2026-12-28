@@ -669,10 +669,23 @@ int    ysdl2Init(void)
   }
 
   /* Initialisation simple */
-  if ((sg.pWindow = SDL_CreateRenderer(sg.window, -1, SDL_RENDERER_ACCELERATED)) == NULL) {
-	  DPRINT_ERR("SDL GPU initialisation failed: (%s)\n", SDL_GetError());
-	  return -1;
+  sg.pWindow = SDL_CreateRenderer(
+				  sg.window,
+				  -1,
+				  SDL_RENDERER_ACCELERATED
+				  );
+
+  if (sg.pWindow == NULL) {
+    DPRINT_WARN("Accelerated renderer unavailable, trying software: (%s)\n",
+                SDL_GetError());
+
+    sg.pWindow = SDL_CreateRenderer(sg.window, -1, SDL_RENDERER_SOFTWARE);
+    if (sg.pWindow == NULL) {
+      DPRINT_ERR("SDL renderer initialisation failed: (%s)\n", SDL_GetError());
+      return -1;
+    }
   }
+
   SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "2");
   SDL_SetRenderDrawBlendMode(sg.pWindow, SDL_BLENDMODE_BLEND);
 
