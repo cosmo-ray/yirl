@@ -40,7 +40,9 @@ static void testDialogueMod_(int isCanvas)
   wid = ywidNewWidget(dialogue_example, NULL);
   g_assert(wid);
   ywidSetMainWid(wid);
+  testPushReplayKey(wid, '\n');
   ygDoLoop();
+  ywidSetMainWid(NULL);
   ygCleanGameConfig(&cfg);
   ygEnd();
 }

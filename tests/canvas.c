@@ -286,7 +286,6 @@ void testCanvasSdl2(void)
     ywPosCreateInts(ywPosX(ywCanvasObjPos(o)), ywPosY(ywCanvasObjPos(o)),
 		    initialPos, NULL);
 
-  ywSetTurnLengthOverwrite(Y_REQUEST_ANIMATION_FRAME);
   testPushReplayKey(wid, Y_ESC_KEY);
   testPushReplayKey(wid, Y_RIGHT_KEY);
 
@@ -313,7 +312,6 @@ void testCanvasSdl2(void)
   }
   yeDestroy(initialPos);
 
-  ywSetTurnLengthOverwrite(-2);
   ywidSetMainWid(NULL);
   ywidSetMainWid(NULL);
   ywidRemoveRender(renderType);
@@ -346,7 +344,9 @@ void testCanvasMergable(void)
 	ywCanvasNewImgByPath(canvas_example, 200, 250, "tests/hero.png");
 	ywCanvasNewImgByPath(canvas_example, 10, 20, "tests/hero.png");
 	ywidSetMainWid(wid);
+	testPushReplayKey(wid, Y_ESC_KEY);
 	ygDoLoop();
+	ywidSetMainWid(NULL);
 	ygEnd();
 	ygCleanGameConfig(&cfg);
 }

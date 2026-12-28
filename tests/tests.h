@@ -27,13 +27,13 @@
 #include "yirl/widget.h"
 #include "yirl/canvas.h"
 
-static inline void testPushReplayKeyAt(YWidgetState *wid, int key, int delay)
+static inline void testPushReplayKeyEnt(Entity *ent, int key, int delay)
 {
-  Entity *stack = yeGet(wid->entity, "playEvents");
+  Entity *stack = yeGet(ent, "playEvents");
   Entity *e;
 
   if (!stack)
-    stack = yeCreateArray(wid->entity, "playEvents");
+    stack = yeCreateArray(ent, "playEvents");
   e = yeCreateArray(NULL, NULL);
   yeCreateIntAt(YKEY_DOWN, e, NULL, 0);
   yeCreateIntAt(key, e, NULL, 1);
@@ -44,9 +44,14 @@ static inline void testPushReplayKeyAt(YWidgetState *wid, int key, int delay)
   yeDestroy(e);
 }
 
+static inline void testPushReplayKeyAt(YWidgetState *wid, int key, int delay)
+{
+  testPushReplayKeyEnt(wid->entity, key, delay);
+}
+
 static inline void testPushReplayKey(YWidgetState *wid, int key)
 {
-  testPushReplayKeyAt(wid, key, 0);
+  testPushReplayKeyEnt(wid->entity, key, 0);
 }
 
 static int testRenderCount;

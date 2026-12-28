@@ -64,7 +64,6 @@ void testPanelMenuSdl2(void)
   wid = ywidNewWidget(ret, NULL);
   g_assert(wid);
   ywidSetMainWid(wid);
-  ywSetTurnLengthOverwrite(Y_REQUEST_ANIMATION_FRAME);
   testPushReplayKey(wid, '\n');
   testPushReplayKey(wid, Y_RIGHT_KEY);
 
@@ -75,7 +74,6 @@ void testPanelMenuSdl2(void)
 		  ==, "choose 2");
 
   g_assert(!ywMenuEnd());
-  ywSetTurnLengthOverwrite(-2);
   /* clear mainWid then oldWid without touching other global registries */
   ywidSetMainWid(NULL);
   ywidSetMainWid(NULL);
@@ -116,7 +114,6 @@ void testYWMenuSdl2(void)
   wid = ywidNewWidget(ret, NULL);
   g_assert(wid);
   ywidSetMainWid(wid);
-  ywSetTurnLengthOverwrite(Y_REQUEST_ANIMATION_FRAME);
   testPushReplayKey(wid, '\n');
   testPushReplayKey(wid, Y_DOWN_KEY);
 
@@ -127,7 +124,6 @@ void testYWMenuSdl2(void)
 		  ==, "choose 2");
 
   g_assert(!ywMenuEnd());
-  ywSetTurnLengthOverwrite(-2);
   /* clear mainWid then oldWid without touching other global registries */
   ywidSetMainWid(NULL);
   ywidSetMainWid(NULL);

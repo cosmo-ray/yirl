@@ -48,7 +48,6 @@ void testTextInputMod(void)
 
   /* text_input_action reads only the head of the event list: stagger events
    * so that each replayed key is handled in its own turn. */
-  ywSetTurnLengthOverwrite(Y_REQUEST_ANIMATION_FRAME);
   testPushReplayKeyAt(wid, '\n', 10000);
   testPushReplayKeyAt(wid, 'c', 10000);
   testPushReplayKeyAt(wid, '\b', 10000);
@@ -60,7 +59,6 @@ void testTextInputMod(void)
   g_assert_cmpstr(yeGetString(yeGet(ti_example, "text")), ==, "ac");
   g_assert_cmpint(yeGetInt(yeGet(ti_example, "cursor")), ==, 2);
 
-  ywSetTurnLengthOverwrite(-2);
   ywidSetMainWid(NULL);
   ywidSetMainWid(NULL);
   ywidRemoveRender(renderType);

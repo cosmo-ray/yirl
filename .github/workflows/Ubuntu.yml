@@ -37,6 +37,8 @@ jobs:
         make
     - name: tests
       run: ./tests.sh -w -s
+    - name: widget tests (dummy SDL)
+      run: SDL_VIDEODRIVER=dummy ./tests.sh -W -s
     - name: loader integration test
       run: ./yirl-loader.sh --no-graphic tests/ci-test
 

@@ -75,7 +75,6 @@ void fmtTxtScreen(void)
 	g_assert(wid);
 	ywidSetMainWid(wid);
 
-	ywSetTurnLengthOverwrite(Y_REQUEST_ANIMATION_FRAME);
 	testPushReplayKey(wid, 'q');
 	ygDoLoop();
 
@@ -84,7 +83,6 @@ void fmtTxtScreen(void)
 			"I am '3', old, my first commit was 12 10:38:02 2015,"
 			" and was made by initial comit");
 
-	ywSetTurnLengthOverwrite(-2);
 	ywidSetMainWid(NULL);
 	ywidSetMainWid(NULL);
 	ywidRemoveRender(renderType);
@@ -140,7 +138,6 @@ void testYWTextScreenSdl2(void)
 	yeAdd(txt, "55\33[32m Color Test \33[31m red here \33[0m now unset :)\n");
 	yeAdd(txt, "66\33[32m Color Test \33[31m red here \33[0m now unset :)\n");
 
-	ywSetTurnLengthOverwrite(Y_REQUEST_ANIMATION_FRAME);
 	testTXQuitOnQCount = 0;
 	testPushReplayKey(wid, 'q');
 	ygDoLoop();
@@ -149,7 +146,6 @@ void testYWTextScreenSdl2(void)
 	g_assert_cmpint(testTXQuitOnQCount, ==, 1);
 	g_assert_nonnull(strstr(ywTextScreenText(map), "66"));
 
-	ywSetTurnLengthOverwrite(-2);
 	ywidSetMainWid(NULL);
 	ywidSetMainWid(NULL);
 	testCleanManualRender(renderType);

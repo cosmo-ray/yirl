@@ -67,12 +67,15 @@ void testYWMapSdl2(void)
   wid = ywidNewWidget(yeGet(ret, "MapTest"), NULL);
   g_assert(wid);
 
+  ywidSetMainWid(wid);
+  testPushReplayKey(wid, '\n');
   do {
     g_assert(ywidRend(wid) != -1);
   } while(ywidDoTurn(wid) != ACTION);
 
+  ywidSetMainWid(NULL);
+  ywidSetMainWid(NULL);
   g_assert(!ywMapEnd());
-  YWidDestroy(wid);
   ysdl2Destroy();
   /* end libs */
   YE_DESTROY(ret);
@@ -131,12 +134,15 @@ void testYBigWMapSdl2(void)
   wid = ywidNewWidget(map, NULL);
   g_assert(wid);
 
+  ywidSetMainWid(wid);
+  testPushReplayKey(wid, '\n');
   do {
     g_assert(ywidRend(wid) != -1);
   } while(ywidDoTurn(wid) != ACTION);
 
+  ywidSetMainWid(NULL);
+  ywidSetMainWid(NULL);
   g_assert(!ywMapEnd());
-  YWidDestroy(wid);
   ysdl2Destroy();
   /* end libs */
   YE_DESTROY(ret);

@@ -43,25 +43,35 @@ static void *shooterAction(int nb, union ycall_arg *args, int *types)
 static void *shooterInit(int nb, union ycall_arg *args, int *types)
 {
   Entity *wid = args[0].e;
-  Entity *arg = args[1].e;
+  Entity *map = yeCreateArray(wid, "map");
 
-  ywMapSetW(arg, MAP_SIZE_W);
-  arg = yeCreateArray(arg, "map");
   for (int i = 0; i < MAP_SIZE_W * MAP_SIZE_H; ++i) {
-    yeCreateInt(0, yeCreateArray(arg, NULL), NULL);
+    yeCreateInt(0, yeCreateArray(map, NULL), NULL);
   }
+  ywMapSetW(wid, MAP_SIZE_W);
   ysRegistreNativeFunc("shooterAction", shooterAction);
   yeCreateString("shooterAction", wid, "action");
+  /* MapTest becomes the new main widget, so replay 'q' on its own entity */
+  testPushReplayKeyEnt(wid, 'q', 0);
   return (void *)NOTHANDLE;
 }
 
 void testYGameSdlLibBasic(void)
 {
   GameConfig cfg;
+  Entity *mod;
+  Entity *starting;
 
   ysRegistreNativeFunc("shooterInit", shooterInit);
   g_assert(!ygInitGameConfig(&cfg, testPath, YSDL2));
   g_assert(!ygInit(&cfg));
+  mod = ygLoadMod(testPath);
+  g_assert(mod);
+  starting = yeGet(mod, "$starting widget");
+  g_assert(starting);
+  /* menu: down -> entry 2 (MapTest), enter; 'q' is pushed by shooterInit */
+  testPushReplayKeyEnt(starting, '\n', 10000);
+  testPushReplayKeyEnt(starting, Y_DOWN_KEY, 0);
   g_assert(!ygStartLoop(&cfg));
 
   ygCleanGameConfig(&cfg);

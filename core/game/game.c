@@ -894,8 +894,11 @@ static Entity *ygLoadMod_(const char *path, int first)
 		name = tmp_name;
 	}
 
-	if (yeGet(modList, yeGetString(name))) {
+	Entity *cached = yeGet(modList, yeGetString(name));
+
+	if (cached) {
 		yeDestroy(mod);
+		mod = cached;
 		goto exit;
 	}
 

@@ -614,6 +614,8 @@ int ysTccEnd(void)
 {
 	yeDestroy(includeStrs);
 	includeStrs = NULL;
+	yeDestroy(symboles_to_name);
+	symboles_to_name = NULL;
 	return ysUnregiste(t);
 }
 

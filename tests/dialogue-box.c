@@ -19,15 +19,21 @@
 #include "yirl/entity-script.h"
 #include "tests.h"
 
+static int doEventsState;
+
 static void *doEvents(int n, union ycall_arg *args, int *types)
 {
-  static int state = 0;
   Entity *wid = args[0].e;
-  Entity *eve = args[1].e;
+  Entity *events = args[1].e;
+  Entity *eve = events;
+  int ret = NOTHANDLE;
 
-  if (eve && (ywidEveType(eve) == YKEY_DOWN)) {
-    if (ywidEveKey(eve) == ' ') {
-      if (!state) {
+  YEVE_FOREACH(eve, events) {
+    if (!eve || ywidEveType(eve) != YKEY_DOWN || ywidEveKey(eve) != ' ')
+      continue;
+    int state = doEventsState;
+
+    if (!state) {
 	yesCall(ygGet("DialogueBox.remove"), wid, yeGet(wid, "dialogue"));
 	yeRemoveChild(wid, "dialogue");
 
@@ -47,21 +53,20 @@ static void *doEvents(int n, union ycall_arg *args, int *types)
 	yesCall(ygGet("DialogueBox.new_menu"), wid, 10, 10, mn,
 		wid, "dialogue");
 	yeDestroy(mn);
-      } else if (state == 1) {
+    } else if (state == 1) {
 	yesCall(ygGet("DialogueBox.moveAnswer"), yeGet(wid, "dialogue"), 1);
-      } else if (state == 2) {
+    } else if (state == 2) {
 	Entity *answer = yesCall(ygGet("DialogueBox.getAnswer"),
 				 yeGet(wid, "dialogue"), 1);
 	yeSetAt(answer, "hiden", 0);
 	yesCall(ygGet("DialogueBox.reload"), wid, yeGet(wid, "dialogue"));
-      } else if (state == 3) {
+    } else if (state == 3) {
 	yesCall(ygGet("DialogueBox.remove"), wid, yeGet(wid, "dialogue"));
-      }
-      ++state;
-      return (void *)ACTION;
     }
+    doEventsState = ++state;
+    ret = ACTION;
   }
-  return (void *)NOTHANDLE;
+  return (void *)ret;
 }
 
 void testDialogueBox(void)
@@ -91,7 +96,12 @@ void testDialogueBox(void)
   /* ygCall("DialogueBox.new", canvas, 10, 10, "hello I love you"); */
   g_assert(wid);
   ywidSetMainWid(wid);
+  testPushReplayKeyAt(wid, 'q', 40000);
+  for (int i = 3; i >= 0; --i)
+    testPushReplayKeyAt(wid, ' ', i * 10000);
   ygDoLoop();
+  g_assert_cmpint(doEventsState, ==, 4);
+  ywidSetMainWid(NULL);
   ygCleanGameConfig(&cfg);
   ygEnd();
 }

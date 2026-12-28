@@ -33,6 +33,12 @@ static void *testMenuEnter(va_list ap)
   return (void *)ACTION;
 }
 
+static void *testStackEnter(va_list ap)
+{
+  (void)ap;
+  return (void *)ACTION;
+}
+
 void testHorizontalContainerSdl(void)
 {
   GameConfig cfg;
@@ -45,6 +51,7 @@ void testHorizontalContainerSdl(void)
   g_assert(!ygInit(&cfg));
 
   /* Parsing json */
+  ysRegistreFunc(ysNativeManager(), "menuTest", testMenuEnter);
   ret0 = ygFileToEnt(YJSON, TESTS_PATH"/widget.json", NULL);
   ret = yeGet(ret0, "ContainerTest");
   g_assert(ret0 && ret);
@@ -52,13 +59,15 @@ void testHorizontalContainerSdl(void)
 
   wid = ywidNewWidget(ret, NULL);
   g_assert(wid);
+  ywidSetMainWid(wid);
+  testPushReplayKey(wid, '\n');
 
   do {
     g_assert(ywidRend(wid) != -1);
   } while(ywidDoTurn(wid) != ACTION);
 
+  ywidSetMainWid(NULL);
   ygCleanGameConfig(&cfg);
-  YWidDestroy(wid);
   YE_DESTROY(ret0);
   ygEnd();
 }
@@ -83,13 +92,15 @@ void testVerticalContainerSdl(void)
 
   wid = ywidNewWidget(ret, NULL);
   g_assert(wid);
+  ywidSetMainWid(wid);
+  testPushReplayKey(wid, '\n');
 
   do {
     g_assert(ywidRend(wid) != -1);
   } while(ywidDoTurn(wid) != ACTION);
 
+  ywidSetMainWid(NULL);
   ygCleanGameConfig(&cfg);
-  YWidDestroy(wid);
   YE_DESTROY(ret0);
   ygEnd();
 }
@@ -114,13 +125,15 @@ void testStackContainerSdl(void)
 
   wid = ywidNewWidget(ret, NULL);
   g_assert(wid);
+  ywidSetMainWid(wid);
+  testPushReplayKey(wid, '\n');
 
   do {
     g_assert(ywidRend(wid) != -1);
   } while(ywidDoTurn(wid) != ACTION);
 
+  ywidSetMainWid(NULL);
   ygCleanGameConfig(&cfg);
-  YWidDestroy(wid);
   YE_DESTROY(ret0);
   ygEnd();
 }
@@ -158,13 +171,15 @@ void testMixContainerSdl(void)
 
   wid = ywidNewWidget(cnt, NULL);
   g_assert(wid);
+  ywidSetMainWid(wid);
+  testPushReplayKey(wid, '\n');
 
   do {
     g_assert(ywidRend(wid) != -1);
   } while(ywidDoTurn(wid) != ACTION);
 
+  ywidSetMainWid(NULL);
   ygCleanGameConfig(&cfg);
-  YWidDestroy(wid);
   YE_DESTROY(fileRet);
   ygEnd();
 }
@@ -190,19 +205,22 @@ void testDynamicStackContainerSdl(void)
   yeReCreateString("container", cnt, "<type>");
   yeCreateString("stacking", cnt, "cnt-type");
   yeCreateString("rgba: 255 255 255 255", cnt, "background");
-  yeCreateString("QuitOnKeyDown", cnt, "action");
+  ysRegistreFunc(ysNativeManager(), "stackTest", testStackEnter);
+  yeCreateString("stackTest", cnt, "action");
   entries = yeCreateArray(cnt, "entries");
 
   curMap = ywMapCreateDefaultEntity(entries, NULL, resources, 0, 20, 20);
   yeCreateString("map", curMap, "<type>");
 
   wid = ywidNewWidget(cnt, NULL);
+  ywidSetMainWid(wid);
 
   curMap = ywMapCreateDefaultEntity(NULL, NULL, resources, -1, 20, 20);
   yeCreateString("map", curMap, "<type>");
   ywPushNewWidget(cnt, curMap, 1);
   ywMapDrawRect(curMap, ywRectCreateInts(5, 5, 5, 5, gc, NULL), 1);
 
+  testPushReplayKey(wid, 'q');
   do {
     g_assert(ywidRend(wid) != -1);
   } while(ywidDoTurn(wid) != ACTION);
@@ -212,6 +230,7 @@ void testDynamicStackContainerSdl(void)
   ywPushNewWidget(cnt, curMap, 1);
   ywMapDrawRect(curMap, ywRectCreateInts(17, 17, 17, 17, gc, NULL), 2);
 
+  testPushReplayKey(wid, 'q');
   do {
     g_assert(ywidRend(wid) != -1);
   } while(ywidDoTurn(wid) != ACTION);
@@ -222,12 +241,12 @@ void testDynamicStackContainerSdl(void)
   ywPushNewWidget(cnt, curMap, 1);
   ywMapDrawRect(curMap, ywRectCreateInts(7, 7, 4, 170, gc, NULL), 3);
 
+  testPushReplayKey(wid, 'q');
   do {
     g_assert(ywidRend(wid) != -1);
   } while(ywidDoTurn(wid) != ACTION);
 
-  YWidDestroy(wid);
-  YE_DESTROY(gc);
+  ywidSetMainWid(NULL);
   ygCleanGameConfig(&cfg);
   ygEnd();
 }

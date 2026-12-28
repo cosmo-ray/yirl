@@ -77,8 +77,15 @@ void testsTiled(void)
 
   ywPosCreateInts(0, 50, canvas, "cam");
   ywidSetMainWid(wid);
+  testPushReplayKeyAt(wid, 'q', 40000);
+  testPushReplayKeyAt(wid, Y_RIGHT_KEY, 30000);
+  testPushReplayKeyAt(wid, Y_LEFT_KEY, 20000);
+  testPushReplayKeyAt(wid, Y_DOWN_KEY, 10000);
+  testPushReplayKeyAt(wid, Y_UP_KEY, 0);
   ygDoLoop();
-
+  g_assert_cmpint(ywPosX(yeGet(canvas, "cam")), ==, 0);
+  g_assert_cmpint(ywPosY(yeGet(canvas, "cam")), ==, 50);
+  ywidSetMainWid(NULL);
   ygCleanGameConfig(&cfg);
   yesCall(ygGet("tiled.deinit"));
   ygEnd();

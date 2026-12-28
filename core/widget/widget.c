@@ -886,6 +886,8 @@ int ywidDoTurn(YWidgetState *opac)
 	} else if (turnLength > 0) {
 		int64_t i = 0;
 
+		if (ywidTurnTimer > turnLength)
+			ywidTurnTimer = turnLength;
 		i = turnLength - ywidTurnTimer;
 		ywTurnPecent = 100 - (i * 100 / turnLength);
 		while (i > 0 && ywTurnPecent < 95) {
