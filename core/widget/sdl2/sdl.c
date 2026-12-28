@@ -732,7 +732,11 @@ int    ysdl2Init(void)
       sgSetDefaultFont("/Library/Fonts/Tahoma.ttf") < 0 &&
       sgSetDefaultFont("/usr/share/fonts/liberation/LiberationMono-Regular.ttf") < 0 &&
       sgSetDefaultFont("/usr/share/fonts/TTF/" DEFAULTPOLICE) < 0 &&
-      sgSetDefaultFont("C:\\Windows\\Fonts\\constanb.ttf")) {
+      sgSetDefaultFont("/usr/share/fonts/truetype/liberation2/LiberationMono-Regular.ttf") < 0 &&
+      sgSetDefaultFont("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf") < 0 &&
+      sgSetDefaultFont("C:\\Windows\\Fonts\\constanb.ttf") < 0 &&
+      sgSetDefaultFont("C:\\Windows\\Fonts\\arial.ttf")
+      ) {
     DPRINT_ERR("Cannot load fonts\n");
     goto fail;
   }

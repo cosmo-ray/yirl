@@ -154,7 +154,7 @@ function mingw-64 {
     # equivalent to perl is gravier
     export PERL_LD=" "
     export PERL_CFLAGS="-DPERL_ENABLE=1 -Igravier/"
-    export KRK_CC=/mingw64/bin/gcc
+    export KRK_CC="$(command -v gcc)"
     var_add BIN_EXT .exe
     check_strndup
 }
