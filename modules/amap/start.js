@@ -98,6 +98,47 @@ const MAX_DASH = 5
 
 const PUNCH_FLAG_TRIPLE_DISTANCE = 1
 
+function yamap_push_tmp_msg(wid, text)
+{
+    let tmptxt = yeGet(wid, "tmp-txt");
+    if (tmptxt) {
+	ywCanvasRemoveObj(wid, tmptxt);
+	ywCanvasRemoveObj(wid, yeGet(wid, "tmp-txt-r"));
+    }
+    let tmptxt_cavasobj = ywCanvasNewTextByStr(wid, 70, 10, text);
+    let txt_pos = ywCanvasObjPos(tmptxt_cavasobj)
+    let txt_size = ywCanvasObjSize(wid, tmptxt_cavasobj)
+    yeReCreateFloat(0.0, wid, "tmp-txt-time");
+    yeReplaceBack(wid, tmptxt_cavasobj, "tmp-txt");
+    let rect = ywCanvasNewRectangleExtEnt(wid, txt_pos, txt_size, "rgba: 255 255 255 200", 1);
+    yeReplaceBack(wid, rect, "tmp-txt-r");
+    ywCanvasSwapObj(wid, rect, tmptxt_cavasobj);
+}
+
+function print_tmptxt(wid, pc_canel, turn_timer)
+{
+    const MAX_TMP = 20
+    let tmp_val = wid.get("tmp-txt-time")
+    if (!tmp_val)
+	return
+
+    let pj_pos = yeGet(pc_canel, PC_POS_IDX)
+    let start_x = ywPosX(pj_pos) - 200
+    let start_y = ywPosY(pj_pos) - 240
+
+    if (tmp_val.f() > 150) {
+	ywCanvasRemoveObj(wid, yeGet(wid, "tmp-txt"));
+	ywCanvasRemoveObj(wid, yeGet(wid, "tmp-txt-r"));
+	wid.rm("tmp-txt")
+	wid.rm("tmp-txt-r")
+	wid.rm("tmp-txt-time")
+    } else {
+	ywCanvasObjSetPos(yeGet(wid, "tmp-txt"), start_x + 250, start_y + 15)
+	ywCanvasObjSetPos(yeGet(wid, "tmp-txt-r"), start_x + 240, start_y + 15)
+	yeSetFloat(tmp_val, tmp_val.f() + turn_timer / 10000.0)
+    }
+}
+
 function print_life(wid, pc, pc_canel)
 {
     let j = 0;
@@ -1214,6 +1255,7 @@ function amap_action(wid, events)
 	ywPosAddXY(pc_pos, ride_mv_x, 0)
     }
     print_life(wid, pc, pc_canel)
+    print_tmptxt(wid, pc_canel, turn_timer)
     move_punch(wid, pc_canel, turn_timer)
     for (c of monsters) {
 	if (!c)
@@ -2007,6 +2049,7 @@ function mod_init(mod)
     yeCreateFunction(monster_platform_atk, mons_mv, "platform_atk")
     yeCreateFunction(monster_rand, mons_mv, "rand")
     yeCreateFunction(monster_round, mons_mv, "round")
+    ygRegistreFunc(1, "yamap_push_tmp_msg", "yamap_push_tmp_msg")
     ygRegistreFunc(1, "yamap_pc_stop", "yamap_pc_stop")
     ygRegistreFunc(1, "yamap_init_playble_char", "yamap_init_playble_char")
     ygRegistreFunc(3, "yamap_push_obj", "yamap_push_obj")
