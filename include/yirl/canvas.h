@@ -292,6 +292,14 @@ static inline  Entity *ywCanvasNewRectangleExt(Entity *wid, int x, int y, int w,
 	return obj;
 }
 
+static inline  Entity *ywCanvasNewRectangleExtEnt(Entity *wid, Entity *pos, Entity *size,
+						  const char *str, int flag)
+{
+	printf("ywCanvasNewRectangleExtEnt: %p - %p\n", pos, size);
+	return ywCanvasNewRectangleExt(wid, ywPosX(pos), ywPosY(pos), ywSizeW(size),
+				       ywSizeH(size), str, flag);
+}
+
 static inline  Entity *ywCanvasNewRectangle(Entity *wid, int x, int y, int w,
 					    int h, const char *str)
 {

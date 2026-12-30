@@ -852,6 +852,14 @@ static inline void call_set_arg(JSContext *L, int i, union ycall_arg *yargs,
 	}
 }
 
+static JSValue qjsyeSetFloat(JSContext *ctx, JSValueConst this_val,
+			     int argc, JSValueConst *argv)
+{
+	yeSetFloat(GET_E(ctx, 0), GET_D(ctx, 1));
+	return JS_NULL;
+}
+
+
 /* destroy only work on non freeable entity */
 static JSValue qjsyeDestroy(JSContext *ctx, JSValueConst this_val,
 			    int argc, JSValueConst *argv)
@@ -1226,6 +1234,12 @@ static JSValue entity_bondary(JSContext *ctx, JSValueConst this_val,
 	Entity *e = GET_E_(this_val);
 	yeIntForceBound(e, GET_I(ctx, 0), GET_I(ctx, 1));
 	return new_ent(ctx, e);
+}
+
+static JSValue entity_to_float(JSContext *ctx, JSValueConst this_val,
+			     int argc, JSValueConst *argv)
+{
+	return JS_NewFloat64(ctx, yeGetFloat(GET_E_(this_val)));
 }
 
 static JSValue entity_to_int(JSContext *ctx, JSValueConst this_val,
@@ -1746,6 +1760,7 @@ static const JSCFunctionListEntry js_ent_proto_funcs[] = {
     JS_CFUNC_DEF("boundary", 0, entity_bondary),
     JS_CFUNC_DEF("toInt", 1, entity_to_int),
     JS_CFUNC_DEF("i", 1, entity_to_int),
+    JS_CFUNC_DEF("f", 1, entity_to_float),
     JS_CFUNC_DEF("s", 1, entity_to_str),
     JS_CFUNC_DEF("setAt", 1, array_set_at),
     JS_CFUNC_DEF("[Symbol.iterator]", 1, array_iterator),
@@ -1848,6 +1863,7 @@ static int init(void *sm, void *args)
 	BIND(ywCanvasNewPolygonExt, 3, 1);
 	BIND(ywCanvasNewTextExt, 5, 0);
 	BIND(yeCreateQuadInt, 4, 2);
+	BIND(yeSetFloat, 2, 0);
 
 
 #define IN_CALL 1

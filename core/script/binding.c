@@ -136,6 +136,8 @@ BIND_EEEEI(ywMapDrawSegment, 4, 1);
 
 BIND_EEESI(ywMapPushElemAt, 5, 0);
 
+BIND_EEESI(ywCanvasNewRectangleExtEnt, 4, 1);
+
 BIND_EIIEE(ywCanvasNewImgFromTexture, 4, 1);
 BIND_EIIEE(ywCanvasNewHeadacheImg, 5, 0);
 
